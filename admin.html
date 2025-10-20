@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - MoviePlatform Pro</title>
+    <meta name="description" content="Administrative control panel for MoviePlatform Pro. Manage movies, users, and platform settings.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    
+    <style>
+        /* CSS Variables for Design System */
+        :root {
+            --color-deep-space: #0a0a0a;
+            --color-charcoal: #1a1a1a;
+            --color-slate: #2a2a2a;
+            --color-pearl: #f8f8f8;
+            --color-silver: #b0b0b0;
+            --color-crimson: #dc2626;
+            --color-amber: #f59e0b;
+            --color-emerald: #059669;
+            --color-azure: #2563eb;
+            --color-rose: #e11d48;
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background: var(--color-deep-space);
+            color: var(--color-pearl);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Admin Layout */
+        .admin-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            background: var(--color-charcoal);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .admin-logo {
+            padding: 0 2rem 2rem;
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--color-crimson), var(--color-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--color-silver);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-pearl);
+        }
+
+        .nav-item.active {
+            background: var(--color-crimson);
+            color: var(--color-pearl);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .admin-main {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-pearl);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .admin-btn {
+            background: var(--color-crimson);
+            color: var(--color-pearl);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-btn:hover {
+            background: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .admin-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-pearl);
+        }
+
+        .admin-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--color-charcoal);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--color-silver);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            color: var(--color-crimson);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-pearl);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            color: var(--color-emerald);
+        }
+
+        .stat-change.negative {
+            color: var(--color-rose);
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--color-charcoal);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-pearl);
+        }
+
+        .chart-container {
+            height: 400px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--color-charcoal);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-pearl);
+        }
+
+        .table-filters {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            color: var(--color-pearl);
+            font-size: 0.9rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--color-crimson);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--color-pearl);
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--color-silver);
+        }
+
+        .admin-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .table-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .table-btn.edit {
+            color: var(--color-azure);
+        }
+
+        .table-btn.delete {
+            color: var(--color-rose);
+        }
+
+        .table-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.published {
+            background: rgba(5, 150, 105, 0.2);
+            color: var(--color-emerald);
+        }
+
+        .status-badge.draft {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--color-amber);
+        }
+
+        .status-badge.archived {
+            background: rgba(225, 29, 72, 0.2);
+            color: var(--color-rose);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--color-charcoal);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-pearl);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--color-silver);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--color-rose);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--color-pearl);
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 0.75rem;
+            color: var(--color-pearl);
+            font-size: 0.95rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-crimson);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 0.75rem;
+            color: var(--color-pearl);
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-crimson);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Tab System */
+        .tab-system {
+            display: none;
+        }
+
+        .tab-system.active {
+            display: block;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--color-silver);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: var(--color-pearl);
+        }
+
+        .tab-btn.active {
+            color: var(--color-crimson);
+            border-bottom-color: var(--color-crimson);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .admin-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 1rem;
+            }
+            
+            .admin-main {
+                margin-left: 0;
+            }
+            
+            .sidebar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .nav-item {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-main {
+                padding: 1rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .admin-actions {
+                justify-content: center;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .table-filters {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 0;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--color-crimson);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: var(--color-charcoal);
+            color: var(--color-pearl);
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            border-left: 4px solid var(--color-crimson);
+        }
+
+        .notification-success {
+            border-left-color: var(--color-emerald);
+        }
+
+        .notification-error {
+            border-left-color: var(--color-rose);
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">MoviePlatform Pro</div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="movies">
+                    <span class="nav-icon">🎬</span>
+                    <span>Movies</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="users">
+                    <span class="nav-icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="analytics">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="dmca">
+                    <span class="nav-icon">🛡️</span>
+                    <span>DMCA Requests</span>
+                </a>
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>Back to Site</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Dashboard Tab -->
+            <div class="tab-system active" id="dashboard">
+                <div class="admin-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <div class="admin-actions">
+                        <button class="admin-btn" onclick="refreshData()">
+                            <span>🔄</span> Refresh
+                        </button>
+                        <button class="admin-btn secondary" onclick="exportData()">
+                            <span>📥</span> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Movies</span>
+                            <span class="stat-icon">🎬</span>
+                        </div>
+                        <div class="stat-value" id="totalMovies">250</div>
+                        <div class="stat-change">+12 this month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Users</span>
+                            <span class="stat-icon">👥</span>
+                        </div>
+                        <div class="stat-value" id="totalUsers">1,847</div>
+                        <div class="stat-change">+156 this month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Views</span>
+                            <span class="stat-icon">👁️</span>
+                        </div>
+                        <div class="stat-value" id="totalViews">45.2K</div>
+                        <div class="stat-change">+8.3K this month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Downloads</span>
+                            <span class="stat-icon">📥</span>
+                        </div>
+                        <div class="stat-value" id="totalDownloads">12.8K</div>
+                        <div class="stat-change">+2.1K this month</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Platform Analytics</h3>
+                        <select class="filter-input">
+                            <option>Last 30 Days</option>
+                            <option>Last 90 Days</option>
+                            <option>Last Year</option>
+                        </select>
+                    </div>
+                    <div class="chart-container" id="analyticsChart"></div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">Recent Activity</h3>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Movie</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityTable">
+                            <tr>
+                                <td>John Doe</td>
+                                <td>Watched</td>
+                                <td>Deadpool & Wolverine</td>
+                                <td>2024-01-15 14:30</td>
+                            </tr>
+                            <tr>
+                                <td>Jane Smith</td>
+                                <td>Downloaded</td>
+                                <td>Dune: Part Two</td>
+                                <td>2024-01-15 13:45</td>
+                            </tr>
+                            <tr>
+                                <td>Mike Johnson</td>
+                                <td>Reviewed</td>
+                                <td>The Substance</td>
+                                <td>2024-01-15 12:20</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Movies Tab -->
+            <div class="tab-system" id="movies">
+                <div class="admin-header">
+                    <h1 class="page-title">Movie Management</h1>
+                    <div class="admin-actions">
+                        <button class="admin-btn" onclick="showAddMovieModal()">
+                            <span>➕</span> Add Movie
+                        </button>
+                        <button class="admin-btn secondary" onclick="bulkImport()">
+                            <span>📥</span> Bulk Import
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">All Movies</h3>
+                        <div class="table-filters">
+                            <input type="text" class="filter-input" placeholder="Search movies..." id="movieSearch">
+                            <select class="filter-input" id="movieGenreFilter">
+                                <option value="">All Genres</option>
+                                <option value="Action">Action</option>
+                                <option value="Drama">Drama</option>
+                                <option value="Comedy">Comedy</option>
+                                <option value="Horror">Horror</option>
+                                <option value="Sci-Fi">Sci-Fi</option>
+                            </select>
+                            <select class="filter-input" id="movieStatusFilter">
+                                <option value="">All Status</option>
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Year</th>
+                                <th>Genre</th>
+                                <th>Rating</th>
+                                <th>Views</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="moviesTable">
+                            <!-- Movies will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div class="tab-system" id="users">
+                <div class="admin-header">
+                    <h1 class="page-title">User Management</h1>
+                    <div class="admin-actions">
+                        <button class="admin-btn" onclick="showAddUserModal()">
+                            <span>➕</span> Add User
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">All Users</h3>
+                        <div class="table-filters">
+                            <input type="text" class="filter-input" placeholder="Search users..." id="userSearch">
+                            <select class="filter-input" id="userRoleFilter">
+                                <option value="">All Roles</option>
+                                <option value="user">User</option>
+                                <option value="premium">Premium</option>
+                                <option value="moderator">Moderator</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Join Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <!-- Users will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-system" id="analytics">
+                <div class="admin-header">
+                    <h1 class="page-title">Analytics</h1>
+                    <div class="admin-actions">
+                        <button class="admin-btn" onclick="generateReport()">
+                            <span>📊</span> Generate Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">User Activity</h3>
+                        <select class="filter-input">
+                            <option>Last 30 Days</option>
+                            <option>Last 90 Days</option>
+                            <option>Last Year</option>
+                        </select>
+                    </div>
+                    <div class="chart-container" id="userActivityChart"></div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Popular Movies</h3>
+                        <select class="filter-input">
+                            <option>This Month</option>
+                            <option>This Quarter</option>
+                            <option>This Year</option>
+                        </select>
+                    </div>
+                    <div class="chart-container" id="popularMoviesChart"></div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="tab-system" id="settings">
+                <div class="admin-header">
+                    <h1 class="page-title">Platform Settings</h1>
+                    <div class="admin-actions">
+                        <button class="admin-btn" onclick="saveSettings()">
+                            <span>💾</span> Save Changes
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 class="chart-title">General Settings</h3>
+                    <div class="form-group">
+                        <label class="form-label">Site Title</label>
+                        <input type="text" class="form-input" value="MoviePlatform Pro" id="siteTitle">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Site Description</label>
+                        <textarea class="form-input form-textarea" id="siteDescription">Premium movie streaming and download platform with 250+ movies in HD quality.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Default Video Quality</label>
+                        <select class="form-select" id="defaultQuality">
+                            <option value="480p">480p</option>
+                            <option value="720p" selected>720p</option>
+                            <option value="1080p">1080p</option>
+                            <option value="4K">4K</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Maintenance Mode</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="maintenanceMode">
+                                <label for="maintenanceMode">Enable maintenance mode</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 class="chart-title">Security Settings</h3>
+                    <div class="form-group">
+                        <label class="form-label">Rate Limit (requests per minute)</label>
+                        <input type="number" class="form-input" value="100" id="rateLimit">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Login Attempts</label>
+                        <input type="number" class="form-input" value="5" id="maxLoginAttempts">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Session Timeout (minutes)</label>
+                        <input type="number" class="form-input" value="60" id="sessionTimeout">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DMCA Tab -->
+            <div class="tab-system" id="dmca">
+                <div class="admin-header">
+                    <h1 class="page-title">DMCA Requests</h1>
+                    <div class="admin-actions">
+                        <button class="admin-btn secondary" onclick="exportDMCARequests()">
+                            <span>📥</span> Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">DMCA Takedown Requests</h3>
+                        <div class="table-filters">
+                            <select class="filter-input" id="dmcaStatusFilter">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="reviewed">Reviewed</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Requester</th>
+                                <th>Email</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dmcaTable">
+                            <tr>
+                                <td>1</td>
+                                <td>Sample Movie</td>
+                                <td>Copyright Holder</td>
+                                <td>legal@company.com</td>
+                                <td>2024-01-15</td>
+                                <td><span class="status-badge draft">Pending</span></td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="table-btn edit" onclick="reviewDMCA(1)">Review</button>
+                                        <button class="table-btn delete" onclick="resolveDMCA(1)">Resolve</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Movie Modal -->
+    <div class="modal-overlay" id="addMovieModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Movie</h2>
+                <button class="modal-close" onclick="closeModal('addMovieModal')">&times;</button>
+            </div>
+            <form id="addMovieForm">
+                <div class="form-group">
+                    <label class="form-label">Movie Title</label>
+                    <input type="text" class="form-input" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Year</label>
+                    <input type="number" class="form-input" name="year" min="1900" max="2030" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Genre</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="genre" value="Action">
+                            <label>Action</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="genre" value="Drama">
+                            <label>Drama</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="genre" value="Comedy">
+                            <label>Comedy</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="genre" value="Horror">
+                            <label>Horror</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">IMDb Rating</label>
+                    <input type="number" class="form-input" name="imdbRating" min="0" max="10" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duration (minutes)</label>
+                    <input type="number" class="form-input" name="duration" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Synopsis</label>
+                    <textarea class="form-input form-textarea" name="synopsis" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Poster URL</label>
+                    <input type="url" class="form-input" name="poster" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="admin-btn secondary" onclick="closeModal('addMovieModal')">Cancel</button>
+                    <button type="submit" class="admin-btn">Add Movie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New User</h2>
+                <button class="modal-close" onclick="closeModal('addUserModal')">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" name="role">
+                        <option value="user">User</option>
+                        <option value="premium">Premium</option>
+                        <option value="moderator">Moderator</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="admin-btn secondary" onclick="closeModal('addUserModal')">Cancel</button>
+                    <button type="submit" class="admin-btn">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="main.js"></script>
+    <script>
+        // Admin Panel Controller
+        class AdminPanel {
+            constructor() {
+                this.currentTab = 'dashboard';
+                this.movies = [];
+                this.users = [];
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadDashboardData();
+                this.initializeCharts();
+            }
+
+            setupEventListeners() {
+                // Tab navigation
+                document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const tab = item.dataset.tab;
+                        this.switchTab(tab);
+                    });
+                });
+
+                // Form submissions
+                document.getElementById('addMovieForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addMovie(e.target);
+                });
+
+                document.getElementById('addUserForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addUser(e.target);
+                });
+
+                // Filters
+                document.getElementById('movieSearch').addEventListener('input', (e) => {
+                    this.filterMovies();
+                });
+
+                document.getElementById('movieGenreFilter').addEventListener('change', (e) => {
+                    this.filterMovies();
+                });
+
+                document.getElementById('movieStatusFilter').addEventListener('change', (e) => {
+                    this.filterMovies();
+                });
+
+                document.getElementById('userSearch').addEventListener('input', (e) => {
+                    this.filterUsers();
+                });
+
+                document.getElementById('userRoleFilter').addEventListener('change', (e) => {
+                    this.filterUsers();
+                });
+            }
+
+            switchTab(tabName) {
+                // Update navigation
+                document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+                // Update content
+                document.querySelectorAll('.tab-system').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.getElementById(tabName).classList.add('active');
+
+                this.currentTab = tabName;
+
+                // Load tab-specific data
+                switch (tabName) {
+                    case 'movies':
+                        this.loadMoviesData();
+                        break;
+                    case 'users':
+                        this.loadUsersData();
+                        break;
+                    case 'analytics':
+                        this.loadAnalyticsData();
+                        break;
+                }
+            }
+
+            loadDashboardData() {
+                // Simulate loading dashboard data
+                setTimeout(() => {
+                    document.getElementById('totalMovies').textContent = '250';
+                    document.getElementById('totalUsers').textContent = '1,847';
+                    document.getElementById('totalViews').textContent = '45.2K';
+                    document.getElementById('totalDownloads').textContent = '12.8K';
+                }, 500);
+            }
+
+            loadMoviesData() {
+                if (window.moviePlatform) {
+                    this.movies = window.moviePlatform.movies;
+                } else {
+                    // Sample movies data
+                    this.movies = [
+                        { id: 1, title: 'Deadpool & Wolverine', year: 2024, genre: ['Action', 'Comedy'], imdbRating: 7.6, views: 15420, status: 'published' },
+                        { id: 2, title: 'Dune: Part Two', year: 2024, genre: ['Sci-Fi', 'Adventure'], imdbRating: 8.5, views: 18750, status: 'published' },
+                        { id: 3, title: 'The Substance', year: 2024, genre: ['Horror', 'Thriller'], imdbRating: 7.4, views: 8930, status: 'published' },
+                        { id: 4, title: 'Alien: Romulus', year: 2024, genre: ['Horror', 'Sci-Fi'], imdbRating: 7.1, views: 12480, status: 'published' },
+                        { id: 5, title: 'Furiosa: A Mad Max Saga', year: 2024, genre: ['Action', 'Adventure'], imdbRating: 7.5, views: 14200, status: 'draft' }
+                    ];
+                }
+                this.renderMoviesTable();
+            }
+
+            loadUsersData() {
+                // Sample users data
+                this.users = [
+                    { id: 1, username: 'john_doe', email: 'john@example.com', role: 'user', status: 'active', joinDate: '2024-01-10' },
+                    { id: 2, username: 'jane_smith', email: 'jane@example.com', role: 'premium', status: 'active', joinDate: '2024-01-08' },
+                    { id: 3, username: 'admin', email: 'admin@movieplatform.com', role: 'admin', status: 'active', joinDate: '2024-01-01' },
+                    { id: 4, username: 'movie_lover', email: 'lover@example.com', role: 'user', status: 'inactive', joinDate: '2024-01-05' },
+                    { id: 5, username: 'critic123', email: 'critic@example.com', role: 'moderator', status: 'active', joinDate: '2024-01-03' }
+                ];
+                this.renderUsersTable();
+            }
+
+            loadAnalyticsData() {
+                // Initialize analytics charts
+                this.initializeAnalyticsCharts();
+            }
+
+            renderMoviesTable() {
+                const tbody = document.getElementById('moviesTable');
+                tbody.innerHTML = this.movies.slice(0, 20).map(movie => `
+                    <tr>
+                        <td>${movie.id}</td>
+                        <td>${movie.title}</td>
+                        <td>${movie.year}</td>
+                        <td>${movie.genre.join(', ')}</td>
+                        <td>★ ${movie.imdbRating}</td>
+                        <td>${this.formatNumber(movie.views || 0)}</td>
+                        <td><span class="status-badge ${movie.status}">${movie.status}</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="table-btn edit" onclick="editMovie(${movie.id})">Edit</button>
+                                <button class="table-btn delete" onclick="deleteMovie(${movie.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            renderUsersTable() {
+                const tbody = document.getElementById('usersTable');
+                tbody.innerHTML = this.users.map(user => `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${user.role}</td>
+                        <td><span class="status-badge ${user.status === 'active' ? 'published' : 'archived'}">${user.status}</span></td>
+                        <td>${user.joinDate}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="table-btn edit" onclick="editUser(${user.id})">Edit</button>
+                                <button class="table-btn delete" onclick="deleteUser(${user.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            filterMovies() {
+                const search = document.getElementById('movieSearch').value.toLowerCase();
+                const genre = document.getElementById('movieGenreFilter').value;
+                const status = document.getElementById('movieStatusFilter').value;
+
+                let filtered = this.movies.filter(movie => {
+                    const matchesSearch = !search || movie.title.toLowerCase().includes(search);
+                    const matchesGenre = !genre || movie.genre.includes(genre);
+                    const matchesStatus = !status || movie.status === status;
+                    return matchesSearch && matchesGenre && matchesStatus;
+                });
+
+                // Re-render table with filtered data
+                const tbody = document.getElementById('moviesTable');
+                tbody.innerHTML = filtered.slice(0, 20).map(movie => `
+                    <tr>
+                        <td>${movie.id}</td>
+                        <td>${movie.title}</td>
+                        <td>${movie.year}</td>
+                        <td>${movie.genre.join(', ')}</td>
+                        <td>★ ${movie.imdbRating}</td>
+                        <td>${this.formatNumber(movie.views || 0)}</td>
+                        <td><span class="status-badge ${movie.status}">${movie.status}</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="table-btn edit" onclick="editMovie(${movie.id})">Edit</button>
+                                <button class="table-btn delete" onclick="deleteMovie(${movie.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            filterUsers() {
+                const search = document.getElementById('userSearch').value.toLowerCase();
+                const role = document.getElementById('userRoleFilter').value;
+
+                let filtered = this.users.filter(user => {
+                    const matchesSearch = !search || user.username.toLowerCase().includes(search) || user.email.toLowerCase().includes(search);
+                    const matchesRole = !role || user.role === role;
+                    return matchesSearch && matchesRole;
+                });
+
+                // Re-render table with filtered data
+                const tbody = document.getElementById('usersTable');
+                tbody.innerHTML = filtered.map(user => `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${user.role}</td>
+                        <td><span class="status-badge ${user.status === 'active' ? 'published' : 'archived'}">${user.status}</span></td>
+                        <td>${user.joinDate}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="table-btn edit" onclick="editUser(${user.id})">Edit</button>
+                                <button class="table-btn delete" onclick="deleteUser(${user.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            initializeCharts() {
+                // Initialize main analytics chart
+                const analyticsChart = echarts.init(document.getElementById('analyticsChart'));
+                const analyticsOption = {
+                    backgroundColor: 'transparent',
+                    textStyle: {
+                        color: '#f8f8f8'
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: '#1a1a1a',
+                        borderColor: '#dc2626',
+                        textStyle: {
+                            color: '#f8f8f8'
+                        }
+                    },
+                    legend: {
+                        data: ['Views', 'Downloads', 'New Users'],
+                        textStyle: {
+                            color: '#f8f8f8'
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                        axisLine: {
+                            lineStyle: {
+                                color: '#2a2a2a'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#b0b0b0'
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLine: {
+                            lineStyle: {
+                                color: '#2a2a2a'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#b0b0b0'
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#2a2a2a'
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'Views',
+                            type: 'line',
+                            stack: 'Total',
+                            data: [1200, 1800, 2100, 2400, 2800, 3200, 3600],
+                            itemStyle: {
+                                color: '#dc2626'
+                            },
+                            areaStyle: {
+                                color: 'rgba(220, 38, 38, 0.1)'
+                            }
+                        },
+                        {
+                            name: 'Downloads',
+                            type: 'line',
+                            stack: 'Total',
+                            data: [300, 450, 520, 600, 700, 800, 900],
+                            itemStyle: {
+                                color: '#059669'
+                            },
+                            areaStyle: {
+                                color: 'rgba(5, 150, 105, 0.1)'
+                            }
+                        },
+                        {
+                            name: 'New Users',
+                            type: 'line',
+                            stack: 'Total',
+                            data: [45, 67, 78, 89, 104, 120, 135],
+                            itemStyle: {
+                                color: '#2563eb'
+                            },
+                            areaStyle: {
+                                color: 'rgba(37, 99, 235, 0.1)'
+                            }
+                        }
+                    ]
+                };
+                analyticsChart.setOption(analyticsOption);
+            }
+
+            initializeAnalyticsCharts() {
+                // User Activity Chart
+                const userActivityChart = echarts.init(document.getElementById('userActivityChart'));
+                const userActivityOption = {
+                    backgroundColor: 'transparent',
+                    textStyle: {
+                        color: '#f8f8f8'
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: '#1a1a1a',
+                        borderColor: '#dc2626',
+                        textStyle: {
+                            color: '#f8f8f8'
+                        }
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        axisLine: {
+                            lineStyle: {
+                                color: '#2a2a2a'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#b0b0b0'
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLine: {
+                            lineStyle: {
+                                color: '#2a2a2a'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#b0b0b0'
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#2a2a2a'
+                            }
+                        }
+                    },
+                    series: [{
+                        data: [820, 932, 901, 934, 1290, 1330, 1320],
+                        type: 'bar',
+                        itemStyle: {
+                            color: '#dc2626'
+                        }
+                    }]
+                };
+                userActivityChart.setOption(userActivityOption);
+
+                // Popular Movies Chart
+                const popularMoviesChart = echarts.init(document.getElementById('popularMoviesChart'));
+                const popularMoviesOption = {
+                    backgroundColor: 'transparent',
+                    textStyle: {
+                        color: '#f8f8f8'
+                    },
+                    tooltip: {
+                        trigger: 'item',
+                        backgroundColor: '#1a1a1a',
+                        borderColor: '#dc2626',
+                        textStyle: {
+                            color: '#f8f8f8'
+                        }
+                    },
+                    series: [{
+                        name: 'Views',
+                        type: 'pie',
+                        radius: '50%',
+                        data: [
+                            { value: 15420, name: 'Deadpool & Wolverine' },
+                            { value: 18750, name: 'Dune: Part Two' },
+                            { value: 12480, name: 'Alien: Romulus' },
+                            { value: 14200, name: 'Furiosa' },
+                            { value: 8930, name: 'The Substance' }
+                        ],
+                        itemStyle: {
+                            color: function(params) {
+                                const colors = ['#dc2626', '#059669', '#2563eb', '#f59e0b', '#e11d48'];
+                                return colors[params.dataIndex];
+                            }
+                        }
+                    }]
+                };
+                popularMoviesChart.setOption(popularMoviesOption);
+            }
+
+            addMovie(form) {
+                const formData = new FormData(form);
+                const genres = Array.from(form.querySelectorAll('input[name="genre"]:checked')).map(cb => cb.value);
+                
+                const newMovie = {
+                    id: this.movies.length + 1,
+                    title: formData.get('title'),
+                    year: parseInt(formData.get('year')),
+                    genre: genres,
+                    imdbRating: parseFloat(formData.get('imdbRating')),
+                    duration: parseInt(formData.get('duration')),
+                    synopsis: formData.get('synopsis'),
+                    poster: formData.get('poster'),
+                    status: formData.get('status'),
+                    views: 0,
+                    downloads: 0
+                };
+
+                this.movies.unshift(newMovie);
+                this.renderMoviesTable();
+                this.closeModal('addMovieModal');
+                this.showNotification('Movie added successfully!', 'success');
+                form.reset();
+            }
+
+            addUser(form) {
+                const formData = new FormData(form);
+                
+                const newUser = {
+                    id: this.users.length + 1,
+                    username: formData.get('username'),
+                    email: formData.get('email'),
+                    role: formData.get('role'),
+                    status: 'active',
+                    joinDate: new Date().toISOString().split('T')[0]
+                };
+
+                this.users.unshift(newUser);
+                this.renderUsersTable();
+                this.closeModal('addUserModal');
+                this.showNotification('User added successfully!', 'success');
+                form.reset();
+            }
+
+            closeModal(modalId) {
+                document.getElementById(modalId).classList.remove('show');
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num.toString();
+            }
+        }
+
+        // Global functions
+        function showAddMovieModal() {
+            document.getElementById('addMovieModal').classList.add('show');
+        }
+
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function editMovie(id) {
+            alert(`Edit movie ${id} - Coming soon!`);
+        }
+
+        function deleteMovie(id) {
+            if (confirm(`Are you sure you want to delete movie ${id}?`)) {
+                alert(`Movie ${id} deleted - Coming soon!`);
+            }
+        }
+
+        function editUser(id) {
+            alert(`Edit user ${id} - Coming soon!`);
+        }
+
+        function deleteUser(id) {
+            if (confirm(`Are you sure you want to delete user ${id}?`)) {
+                alert(`User ${id} deleted - Coming soon!`);
+            }
+        }
+
+        function refreshData() {
+            window.adminPanel.loadDashboardData();
+            alert('Data refreshed!');
+        }
+
+        function exportData() {
+            alert('Export functionality - Coming soon!');
+        }
+
+        function generateReport() {
+            alert('Report generation - Coming soon!');
+        }
+
+        function saveSettings() {
+            alert('Settings saved successfully!');
+        }
+
+        function bulkImport() {
+            alert('Bulk import functionality - Coming soon!');
+        }
+
+        function reviewDMCA(id) {
+            alert(`Review DMCA request ${id} - Coming soon!`);
+        }
+
+        function resolveDMCA(id) {
+            alert(`Resolve DMCA request ${id} - Coming soon!`);
+        }
+
+        function exportDMCARequests() {
+            alert('Export DMCA requests - Coming soon!');
+        }
+
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', () => {
+            window.adminPanel = new AdminPanel();
+        });
+    </script>
+</body>
+</html>
